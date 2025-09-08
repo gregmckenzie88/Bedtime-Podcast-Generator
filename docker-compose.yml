@@ -1,0 +1,46 @@
+version: '3.8'
+
+services:
+  bedtime-podcast:
+    build: .
+    container_name: bedtime-podcast-generator
+    environment:
+      # Load from .env file
+      - ELEVEN_API_KEY=${ELEVEN_API_KEY}
+      - VOICE_ID=${VOICE_ID:-charlie}
+      - OUTPUT_FORMAT=${OUTPUT_FORMAT:-mp3_44100_128}
+      - CHUNK_SIZE=${CHUNK_SIZE:-2500}
+      - LOG_LEVEL=${LOG_LEVEL:-INFO}
+      - OUTPUT_FILENAME=${OUTPUT_FILENAME:-bedtime_story}
+    volumes:
+      # Mount input directory for script.txt
+      - ./input:/app/input:ro
+      # Mount output directory for generated audio
+      - ./output:/app/output:rw
+      # Optional: mount .env file
+      - ./.env:/app/.env:ro
+    working_dir: /app
+    restart: unless-stopped
+    
+  # Development service with interactive mode
+  bedtime-podcast-dev:
+    build: .
+    container_name: bedtime-podcast-dev
+    environment:
+      - ELEVEN_API_KEY=${ELEVEN_API_KEY}
+      - VOICE_ID=${VOICE_ID:-charlie}
+      - OUTPUT_FORMAT=${OUTPUT_FORMAT:-mp3_44100_128}
+      - CHUNK_SIZE=${CHUNK_SIZE:-2500}
+      - LOG_LEVEL=${LOG_LEVEL:-DEBUG}
+      - OUTPUT_FILENAME=${OUTPUT_FILENAME:-bedtime_story}
+    volumes:
+      - ./input:/app/input:ro
+      - ./output:/app/output:rw
+      - ./.env:/app/.env:ro
+      # Mount source code for development
+      - ./src:/app/src:rw
+    working_dir: /app
+    command: /bin/bash
+    stdin_open: true
+    tty: true
+    profiles: ["dev"]
